@@ -59,6 +59,48 @@ function tampilkanDaftarMenu(): void {
     console.log("Jumlah jenis menu:", jumlahMenu);
 }
 
+
+ // Fitur Create: Menambahkan menu baru.
+async function tambahMenu(): Promise<void> {
+    console.log("\n=== TAMBAH MENU BARU ===");
+
+    const nama: string = (await tanya("Masukkan nama menu: "))
+        .toLowerCase()
+        .trim();
+
+    if (nama === "") {
+        console.log("Nama menu tidak boleh kosong!");
+        return;
+    }
+
+    if (cariMenu(nama) !== undefined) {
+        console.log("Menu sudah terdaftar!");
+        return;
+    }
+
+    const harga: number = Number(await tanya("Masukkan harga menu: "));
+
+    if (!Number.isInteger(harga) || harga <= 0) {
+        console.log("Harga tidak valid!");
+        return;
+    }
+
+    const menuBaru: MenuWarkop = {
+        id: idBerikutnya,
+        nama: nama,
+        harga: harga,
+        tersedia: true
+    };
+
+    menuWarkop.push(menuBaru);
+    idBerikutnya++;
+
+    console.log("Menu berhasil ditambahkan!");
+    console.log("ID Menu:", menuBaru.id);
+    console.log("Nama Menu:", menuBaru.nama);
+    console.log("Harga Menu: Rp" + menuBaru.harga);
+}
+
 // Fungsi mencari menu berdasarkan nama.
 function cariMenu(nama: string): MenuWarkop | undefined {
     return menuWarkop.find(
@@ -407,48 +449,48 @@ async function main(): Promise<void> {
         const pilihan: string = await tanya("Pilih menu utama: ");
 
         // Menentukan pilihan menggunakan SWITCH.
-        switch (pilihan) {
+       // Menentukan pilihan menggunakan SWITCH.
+switch (pilihan) {
 
-            // Menjalankan transaksi kasir.
-            case "1":
-                await transaksiKasir();
-                break;
+    case "1":
+        await transaksiKasir();
+        break;
 
-            case "2":
-                tampilkanDaftarMenu();
-                break;
+    case "2":
+        tampilkanDaftarMenu();
+        break;
 
-            case "3":
-                await ubahMenu();
-                break;
+    case "3":
+        await tambahMenu();
+        break;
 
-            case "4":
-                await hapusMenu();
-                break;
+    case "4":
+        await ubahMenu();
+        break;
 
-            case "5":
-                await cariDataMenu();
-                break;
+    case "5":
+        await hapusMenu();
+        break;
 
-            case "6":
-                await transaksiKasir();
-                break;
+    case "6":
+        await cariDataMenu();
+        break;
 
-            // Menghentikan perulangan menu utama.
-            case "0":
-                console.log("Terima kasih!");
-                berjalan = false;
-                break;
+    case "0":
+        console.log("Terima kasih!");
+        berjalan = false;
+        break;
 
-            default:
-                console.log("Pilihan tidak valid!");
-                break;
+    default:
+        console.log("Pilihan tidak valid!");
+        break;
+}
         }
     }
 
     // Menutup terminal setelah pengguna memilih keluar.
     rl.close();
-}
+
 
 // menjalankan program.
 main();
