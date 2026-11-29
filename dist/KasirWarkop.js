@@ -33,6 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.menuWarkop = void 0;
 // Import node
 const readline = __importStar(require("node:readline"));
 // Membuat input terminal.
@@ -41,11 +42,11 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 // Menyimpan daftar menu awal dalam array.
-const menuWarkop = [
-    { id: 1, nama: "kopi", harga: 8000, tersedia: true },
-    { id: 2, nama: "teh", harga: 5000, tersedia: true },
-    { id: 3, nama: "kopi susu", harga: 12000, tersedia: true },
-    { id: 4, nama: "mie", harga: 10000, tersedia: true },
+exports.menuWarkop = [
+    { id: 1, nama: "kopi", harga: 8000, stok: 10, tersedia: true },
+    { id: 2, nama: "teh", harga: 5000, stok: 10, tersedia: true },
+    { id: 3, nama: "kopi susu", harga: 12000, stok: 10, tersedia: true },
+    { id: 4, nama: "mie", harga: 10000, stok: 10, tersedia: true },
 ];
 //menentukan ID untuk menu baru
 let idBerikutnya = 5;
@@ -65,14 +66,14 @@ function tampilkanDaftarMenu() {
     let jumlahMenu = 0;
     let jumlahTersedia = 0;
     // Perulangan forEach untuk menampilkan daftar menu.
-    menuWarkop.forEach((menu, index) => {
+    exports.menuWarkop.forEach((menu, index) => {
         const nomorUrut = index + 1;
         console.log(`${nomorUrut}. ${menu.nama} - Rp${menu.harga} (ID: ${menu.id})`);
         jumlahMenu += 1;
     });
     // Perulangan for untuk menghitung menu yang tersedia.
-    for (let i = 0; i < menuWarkop.length; i++) {
-        if (menuWarkop[i]?.tersedia) {
+    for (let i = 0; i < exports.menuWarkop.length; i++) {
+        if (exports.menuWarkop[i]?.tersedia) {
             jumlahTersedia += 1;
         }
     }
@@ -103,9 +104,10 @@ async function tambahMenu() {
         id: idBerikutnya,
         nama: nama,
         harga: harga,
+        stok: 10,
         tersedia: true
     };
-    menuWarkop.push(menuBaru);
+    exports.menuWarkop.push(menuBaru);
     idBerikutnya++;
     console.log("Menu berhasil ditambahkan!");
     console.log("ID Menu:", menuBaru.id);
@@ -114,11 +116,11 @@ async function tambahMenu() {
 }
 // Fungsi mencari menu berdasarkan nama.
 function cariMenu(nama) {
-    return menuWarkop.find((menu) => menu.nama === nama.toLowerCase().trim());
+    return exports.menuWarkop.find((menu) => menu.nama === nama.toLowerCase().trim());
 }
 // mencari menu bedasarkan ID
 function cariId(id) {
-    return menuWarkop.find(menu => menu.id === id);
+    return exports.menuWarkop.find(menu => menu.id === id);
 }
 // Mengubah nama atau harga menu berdasarkan ID.
 async function ubahMenu() {
@@ -147,12 +149,12 @@ async function ubahMenu() {
 async function hapusMenu() {
     tampilkanDaftarMenu();
     const id = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
-    const indeks = menuWarkop.findIndex(menu => menu.id === id);
+    const indeks = exports.menuWarkop.findIndex(menu => menu.id === id);
     if (!Number.isInteger(id) || indeks === -1) {
         console.log("Menu tidak ditemukan.");
         return;
     }
-    menuWarkop.splice(indeks, 1);
+    exports.menuWarkop.splice(indeks, 1);
     console.log("Menu berhasil dihapus.");
 }
 // Fitur Search berdasarkan kata kunci atau ID dan filter harga.
@@ -173,7 +175,7 @@ async function cariDataMenu() {
         return;
     }
     // Memfilter data berdasarkan nama atau ID dan harga.
-    const hasilPencarian = menuWarkop.filter((menu) => (menu.nama.toLowerCase().includes(kataKunci) ||
+    const hasilPencarian = exports.menuWarkop.filter((menu) => (menu.nama.toLowerCase().includes(kataKunci) ||
         String(menu.id) === kataKunci) &&
         (hargaMaksimal === 0 ||
             menu.harga <= hargaMaksimal));
