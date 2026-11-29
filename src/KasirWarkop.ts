@@ -477,9 +477,10 @@ switch (pilihan) {
         break;
 
     case "0":
-        console.log("Terima kasih!");
-        berjalan = false;
-        break;
+    console.log("Terima kasih!");
+    berjalan = false;
+    rl.close();
+    break;
 
     default:
         console.log("Pilihan tidak valid!");
@@ -488,11 +489,7 @@ switch (pilihan) {
         }
     }
 
-    // Menutup terminal setelah pengguna memilih keluar.
-    rl.close();
-
-
-// menjalankan program.
-main();
-
     
+
+// Menjalankan program.
+main();
