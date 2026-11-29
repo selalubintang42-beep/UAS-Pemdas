@@ -13,15 +13,16 @@ export interface MenuWarkop {
     id: number;
     nama: string;
     harga: number;
+    stok: number;
     tersedia: boolean;
 }
 
 // Menyimpan daftar menu awal dalam array.
 const menuWarkop: MenuWarkop[] = [
-    { id: 1, nama: "kopi", harga: 8000, tersedia: true },
-    { id: 2, nama: "teh", harga: 5000, tersedia: true },
-    { id: 3, nama: "kopi susu", harga: 12000, tersedia: true },
-    { id: 4, nama: "mie", harga: 10000, tersedia: true },
+    { id: 1, nama: "kopi", harga: 8000, stok: 10, tersedia: true },
+    { id: 2, nama: "teh", harga: 5000, stok: 10, tersedia: true },
+    { id: 3, nama: "kopi susu", harga: 12000, stok: 10, tersedia: true },
+    { id: 4, nama: "mie", harga: 10000, stok: 10, tersedia: true },
 ];
 //menentukan ID untuk menu baru
 let idBerikutnya: number = 5;
@@ -59,8 +60,7 @@ function tampilkanDaftarMenu(): void {
     console.log("Jumlah jenis menu:", jumlahMenu);
 }
 
-
- // Fitur Create: Menambahkan menu baru.
+// Fitur Create: Menambahkan menu baru.
 async function tambahMenu(): Promise<void> {
     console.log("\n=== TAMBAH MENU BARU ===");
 
@@ -68,7 +68,8 @@ async function tambahMenu(): Promise<void> {
         .toLowerCase()
         .trim();
 
-    if (nama === "") {
+    // Validasi nama menu kosong.
+    if (!validasiDataKosong(nama)) {
         console.log("Nama menu tidak boleh kosong!");
         return;
     }
@@ -78,18 +79,33 @@ async function tambahMenu(): Promise<void> {
         return;
     }
 
-    const harga: number = Number(await tanya("Masukkan harga menu: "));
+    // Validasi harga menu.
+    const inputHarga: string = await tanya("Masukkan harga menu: ");
 
-    if (!Number.isInteger(harga) || harga <= 0) {
+    if (!validasiHarga(inputHarga)) {
         console.log("Harga tidak valid!");
         return;
     }
 
+    const harga: number = Number(inputHarga);
+
+    // Validasi stok menu.
+    const inputStok: string = await tanya("Masukkan stok menu: ");
+
+    if (!validasiStok(inputStok)) {
+        console.log("Stok tidak valid!");
+        return;
+    }
+
+    const stok: number = Number(inputStok);
+
+    // Membuat data menu baru.
     const menuBaru: MenuWarkop = {
         id: idBerikutnya,
         nama: nama,
         harga: harga,
-        tersedia: true
+        stok: stok,
+        tersedia: stok > 0
     };
 
     menuWarkop.push(menuBaru);
@@ -99,7 +115,9 @@ async function tambahMenu(): Promise<void> {
     console.log("ID Menu:", menuBaru.id);
     console.log("Nama Menu:", menuBaru.nama);
     console.log("Harga Menu: Rp" + menuBaru.harga);
+    console.log("Stok Menu:", menuBaru.stok);
 }
+
 
 // Fungsi mencari menu berdasarkan nama.
 function cariMenu(nama: string): MenuWarkop | undefined {
@@ -113,34 +131,72 @@ function cariId(id: number): MenuWarkop | undefined {
 }
 
 // Mengubah nama atau harga menu berdasarkan ID.
+
+// Mengubah nama, harga, dan stok menu berdasarkan ID.
 async function ubahMenu(): Promise<void> {
     tampilkanDaftarMenu();
 
-    const id: number = Number(await tanya("Masukkan ID menu yang akan diubah: "));
+    const inputId: string = await tanya("Masukkan ID menu yang akan diubah: ");
+
+    // Validasi ID menu.
+    if (!validasiAngka(inputId) || !Number.isInteger(Number(inputId))) {
+        console.log("ID menu tidak valid!");
+        return;
+    }
+
+    const id: number = Number(inputId);
     const menu = cariId(id);
 
-    if (!Number.isInteger(id) || menu === undefined) {
+    if (menu === undefined) {
         console.log("Menu tidak ditemukan.");
         return;
     }
 
-    const namaBaru: string = (await tanya("Nama baru (kosongkan untuk tidak mengubah): ")).toLowerCase().trim();
-    const hargaBaru: number = Number(await tanya("Harga baru (0 untuk tidak mengubah): "));
+    // Input perubahan data.
+    const namaBaru: string = (await tanya("Nama baru (kosongkan untuk tidak mengubah): "))
+        .toLowerCase()
+        .trim();
 
+    const inputHarga: string = await tanya("Harga baru (kosongkan untuk tidak mengubah): ");
+    const inputStok: string = await tanya("Stok baru (kosongkan untuk tidak mengubah): ");
+
+    // Validasi nama baru.
+    if (namaBaru !== "") {
+        if (cariMenu(namaBaru) !== undefined) {
+            console.log("Nama menu sudah digunakan!");
+            return;
+        }
+    }
+
+    // Validasi harga baru.
+    if (inputHarga !== "" && !validasiHarga(inputHarga)) {
+        console.log("Harga tidak valid!");
+        return;
+    }
+
+    // Validasi stok baru.
+    if (inputStok !== "" && !validasiStok(inputStok)) {
+        console.log("Stok tidak valid!");
+        return;
+    }
+
+    // Menyimpan perubahan data.
     if (namaBaru !== "") {
         menu.nama = namaBaru;
     }
 
-    if (hargaBaru !== 0) {
-        if (!Number.isInteger(hargaBaru) || hargaBaru <= 0) {
-            console.log("Harga tidak valid.");
-            return;
-        }
-        menu.harga = hargaBaru;
+    if (inputHarga !== "") {
+        menu.harga = Number(inputHarga);
+    }
+
+    if (inputStok !== "") {
+        menu.stok = Number(inputStok);
+        menu.tersedia = menu.stok > 0;
     }
 
     console.log("Data menu berhasil diubah.");
 }
+
 
 // Menghapus menu berdasarkan ID.
 async function hapusMenu(): Promise<void> {
@@ -198,15 +254,47 @@ function validasiJumlah(jumlah: number): boolean {
 }
 
 
+// Fungsi memvalidasi input angka.
+function validasiAngka(input: string): boolean {
+    return input.trim() !== "" &&
+           Number.isFinite(Number(input));
+}
+
+// Fungsi memvalidasi harga menu.
+function validasiHarga(input: string): boolean {
+    const harga = Number(input);
+
+    return validasiAngka(input) &&
+           Number.isInteger(harga) &&
+           harga > 0;
+}
+
+// Fungsi memvalidasi stok menu.
+function validasiStok(input: string): boolean {
+    const stok = Number(input);
+
+    return validasiAngka(input) &&
+           Number.isInteger(stok) &&
+           stok >= 0;
+}
+
+// Fungsi memvalidasi data kosong.
+function validasiDataKosong(input: string): boolean {
+    return input.trim() !== "";
+}
+
 // Fungsi menampilkan menu utama.
 function tampilMenuUtama(): void {
     console.log("\n=== KASIR WARKOP ===");
     console.log("1. Pesan Menu");
     console.log("2. Lihat Daftar Menu");
+    console.log("3. Tambah Menu");
+    console.log("4. Ubah Menu");
+    console.log("5. Hapus Menu");
+    console.log("6. Cari Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
-
 
 // Fungsi transaksi kasir.
 async function transaksiKasir(): Promise<void> {
