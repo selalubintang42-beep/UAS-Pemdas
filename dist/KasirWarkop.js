@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-// Import modul Node.js untuk input terminal.
+// Import node
 const readline = __importStar(require("node:readline"));
 // Membuat input terminal.
 const rl = readline.createInterface({
@@ -45,8 +45,10 @@ const menuWarkop = [
     { id: 1, nama: "kopi", harga: 8000, tersedia: true },
     { id: 2, nama: "teh", harga: 5000, tersedia: true },
     { id: 3, nama: "kopi susu", harga: 12000, tersedia: true },
-    { id: 4, nama: "mie", harga: 10000, tersedia: true }
+    { id: 4, nama: "mie", harga: 10000, tersedia: true },
 ];
+//menentukan ID untuk menu baru
+let idBerikutnya = 5;
 // Menyimpan status member.
 const member = false;
 // Fungsi menerima input dari pengguna.
@@ -70,10 +72,96 @@ function tampilkanDaftarMenu() {
     // Menampilkan jumlah seluruh jenis menu.
     console.log("Jumlah jenis menu:", jumlahMenu);
 }
-// Fungsi mencari menu berdasarkan nama atau ID.
+// Fitur Create: Menambahkan menu baru.
+async function tambahMenu() {
+    console.log("\n=== TAMBAH MENU BARU ===");
+    const nama = (await tanya("Masukkan nama menu: "))
+        .toLowerCase()
+        .trim();
+    if (nama === "") {
+        console.log("Nama menu tidak boleh kosong!");
+        return;
+    }
+    if (cariMenu(nama) !== undefined) {
+        console.log("Menu sudah terdaftar!");
+        return;
+    }
+    const harga = Number(await tanya("Masukkan harga menu: "));
+    if (!Number.isInteger(harga) || harga <= 0) {
+        console.log("Harga tidak valid!");
+        return;
+    }
+    const menuBaru = {
+        id: idBerikutnya,
+        nama: nama,
+        harga: harga,
+        tersedia: true
+    };
+    menuWarkop.push(menuBaru);
+    idBerikutnya++;
+    console.log("Menu berhasil ditambahkan!");
+    console.log("ID Menu:", menuBaru.id);
+    console.log("Nama Menu:", menuBaru.nama);
+    console.log("Harga Menu: Rp" + menuBaru.harga);
+}
+// Fungsi mencari menu berdasarkan nama.
 function cariMenu(nama) {
-    return menuWarkop.find((menu) => menu.nama.toLowerCase() === nama.toLowerCase().trim() ||
-        String(menu.id) === nama.trim());
+    return menuWarkop.find((menu) => menu.nama === nama.toLowerCase().trim());
+}
+// mencari menu bedasarkan ID
+function cariId(id) {
+    return menuWarkop.find(menu => menu.id === id);
+}
+// Mengubah nama atau harga menu berdasarkan ID.
+async function ubahMenu() {
+    tampilkanDaftarMenu();
+    const id = Number(await tanya("Masukkan ID menu yang akan diubah: "));
+    const menu = cariId(id);
+    if (!Number.isInteger(id) || menu === undefined) {
+        console.log("Menu tidak ditemukan.");
+        return;
+    }
+    const namaBaru = (await tanya("Nama baru (kosongkan untuk tidak mengubah): ")).toLowerCase().trim();
+    const hargaBaru = Number(await tanya("Harga baru (0 untuk tidak mengubah): "));
+    if (namaBaru !== "") {
+        menu.nama = namaBaru;
+    }
+    if (hargaBaru !== 0) {
+        if (!Number.isInteger(hargaBaru) || hargaBaru <= 0) {
+            console.log("Harga tidak valid.");
+            return;
+        }
+        menu.harga = hargaBaru;
+    }
+    console.log("Data menu berhasil diubah.");
+}
+// Menghapus menu berdasarkan ID.
+async function hapusMenu() {
+    tampilkanDaftarMenu();
+    const id = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
+    const indeks = menuWarkop.findIndex(menu => menu.id === id);
+    if (!Number.isInteger(id) || indeks === -1) {
+        console.log("Menu tidak ditemukan.");
+        return;
+    }
+    menuWarkop.splice(indeks, 1);
+    console.log("Menu berhasil dihapus.");
+}
+// Menampilkan hasil pencarian menu berdasarkan nama atau ID.
+async function cariDataMenu() {
+    const nama = (await tanya("Masukkan nama atau ID menu: ")).trim();
+    if (nama === "") {
+        console.log("Pencarian tidak boleh kosong!");
+        return;
+    }
+    const menuNama = cariMenu(nama);
+    const menuId = cariId(Number(nama));
+    const menu = menuNama ?? menuId;
+    if (menu === undefined) {
+        console.log("Menu tidak ditemukan.");
+        return;
+    }
+    console.log(`${menu.nama} - Rp${menu.harga} (ID: ${menu.id}, Tersedia: ${menu.tersedia ? "Ya" : "Tidak"})`);
 }
 // Fungsi memvalidasi nama pelanggan.
 function validasiNama(nama) {
@@ -92,32 +180,25 @@ function validasiJumlah(jumlah) {
 }
 // Fungsi menampilkan menu utama.
 function tampilMenuUtama() {
-    console.log("\n========== KASIR WARKOP ==========");
-    console.log("1. Create (Tambah Menu)");
-    console.log("2. Read (Tampilkan Semua Menu)");
-    console.log("3. Read (Detail Menu berdasarkan ID)");
-    console.log("4. Update (Ubah Menu)");
-    console.log("5. Delete (Hapus Menu)");
-    console.log("6. Search (Cari dan Filter Menu)");
-    console.log("7. Transaksi Kasir");
+    console.log("\n=== KASIR WARKOP ===");
+    console.log("1. Pesan Menu");
+    console.log("2. Lihat Daftar Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
 // Fungsi transaksi kasir.
 async function transaksiKasir() {
     console.log("\n=== KASIR WARKOP ===");
-    // Menampilkan daftar menu.
+    // Menampilkan menu.
     tampilkanDaftarMenu();
-    // Input dan validasi nama pelanggan.
+    // Input nama, menu, dan jumlah.
     const nama = await tanya("Nama: ");
     if (!validasiNama(nama)) {
         console.log("Nama tidak boleh kosong!");
         return;
     }
-    // Input pilihan menu dan jumlah pesanan.
-    const menu = (await tanya("Pilih menu (nama atau ID): ")).toLowerCase().trim();
+    const menu = (await tanya("Pilih menu: ")).toLowerCase().trim();
     const jumlah = Number(await tanya("Jumlah: "));
-    // Memvalidasi jumlah pesanan.
     if (!validasiJumlah(jumlah)) {
         console.log("Jumlah tidak valid!");
         return;
@@ -130,37 +211,33 @@ async function transaksiKasir() {
         console.log("Menu tidak boleh kosong!");
         return;
     }
-    // Mencari menu berdasarkan nama atau ID.
-    const menuDipilih = cariMenu(menu);
     // IF MENU 2: Memeriksa ketersediaan menu.
-    // Kondisi majemuk dan nested tingkat pertama.
-    if (menuDipilih !== undefined && menuDipilih.tersedia) {
+    // Kondisi majemuk dan nested tingkat 1.
+    if (menu === "kopi" ||
+        menu === "teh" ||
+        menu === "kopi susu" ||
+        menu === "mie") {
         // IF MENU 3: Memeriksa kelompok menu kopi.
-        // Nested tingkat kedua.
-        if (menuDipilih.nama === "kopi" ||
-            menuDipilih.nama === "kopi susu") {
+        // Nested tingkat 2.
+        if (menu === "kopi" || menu === "kopi susu") {
             // IF MENU 4: Menentukan pilihan kopi.
-            // Nested tingkat ketiga.
-            if (menuDipilih.nama === "kopi") {
+            // Nested tingkat 3.
+            if (menu === "kopi") {
                 console.log("Menu kopi dipilih.");
             }
             else {
                 console.log("Menu kopi susu dipilih.");
             }
         }
-        else if (menuDipilih.nama === "teh") {
+        else if (menu === "teh") {
             console.log("Menu teh dipilih.");
         }
-        else if (menuDipilih.nama === "mie") {
-            console.log("Menu mie dipilih.");
-        }
         else {
-            // Menangani menu baru dari fitur Create.
-            console.log(`Menu ${menuDipilih.nama} dipilih.`);
+            console.log("Menu mie dipilih.");
         }
     }
     else {
-        console.log("Menu tidak ditemukan atau tidak tersedia!");
+        console.log("Menu tidak tersedia!");
         return;
     }
     // ========================================
@@ -178,7 +255,7 @@ async function transaksiKasir() {
         console.log("Input salah.");
         return;
     }
-    // Mengambil data menu berdasarkan nama atau ID.
+    // Mengambil data menu berdasarkan nama.
     const dataMenu = cariMenu(menu);
     // Memeriksa apakah menu ditemukan.
     if (dataMenu === undefined) {
@@ -187,7 +264,7 @@ async function transaksiKasir() {
     }
     // Mengambil harga menu.
     const harga = dataMenu.harga;
-    // Menghitung subtotal pesanan.
+    // Menghitung subtotal.
     const subtotal = harga * jumlah;
     // IF 3: Menentukan kategori pesanan.
     let kategori;
@@ -222,7 +299,7 @@ async function transaksiKasir() {
     }
     // SWITCH 1: Menentukan jenis menu.
     let jenis;
-    switch (menuDipilih.nama) {
+    switch (menu) {
         case "kopi":
         case "kopi susu":
             jenis = "Minuman kopi";
@@ -274,11 +351,10 @@ async function transaksiKasir() {
     else {
         console.log("Tidak mendapat diskon.");
     }
-    // Menampilkan struk pesanan.
+    // Menampilkan struk.
     console.log("\n=== STRUK WARKOP ===");
     console.log("Nama:", nama);
-    console.log("Menu:", menuDipilih.nama, "-", jenis);
-    console.log("Harga satuan: Rp" + harga);
+    console.log("Menu:", menu, "-", jenis);
     console.log("Jumlah:", jumlah);
     console.log("Kategori:", kategori);
     console.log("Subtotal: Rp" + subtotal);
@@ -291,14 +367,11 @@ async function transaksiKasir() {
     if (bayar >= total) {
         let kembali = bayar;
         kembali -= total;
-        // Nested SWITCH untuk kategori kembalian.
+        // Nested SWITCH.
         if (kembali >= 50000) {
             switch (true) {
                 case kembali >= 100000:
                     console.log("Kembalian sangat besar.");
-                    break;
-                case kembali >= 75000:
-                    console.log("Kembalian cukup besar.");
                     break;
                 case kembali >= 50000:
                     console.log("Kembalian besar.");
@@ -325,54 +398,41 @@ async function main() {
     let berjalan = true;
     // Mengulang menu sampai pengguna memilih keluar.
     while (berjalan) {
-        // Menampilkan pilihan menu utama.
         tampilMenuUtama();
-        // Meminta input pilihan pengguna.
         const pilihan = await tanya("Pilih menu utama: ");
-        // SWITCH untuk menentukan alur menu utama.
+        // Menentukan pilihan menggunakan SWITCH.
+        // Menentukan pilihan menggunakan SWITCH.
         switch (pilihan) {
-            // Kerangka fitur Create.
             case "1":
-                console.log("Fitur Tambah Menu dalam pengembangan.");
+                await transaksiKasir();
                 break;
-            // Menampilkan seluruh daftar menu.
             case "2":
                 tampilkanDaftarMenu();
                 break;
-            // Kerangka fitur Read berdasarkan ID.
             case "3":
-                console.log("Fitur Detail Menu dalam pengembangan.");
+                await tambahMenu();
                 break;
-            // Kerangka fitur Update.
             case "4":
-                console.log("Fitur Ubah Menu dalam pengembangan.");
+                await ubahMenu();
                 break;
-            // Kerangka fitur Delete.
             case "5":
-                console.log("Fitur Hapus Menu dalam pengembangan.");
+                await hapusMenu();
                 break;
-            // Kerangka fitur Search dan Filter.
             case "6":
-                console.log("Fitur Cari dan Filter dalam pengembangan.");
+                await cariDataMenu();
                 break;
-            // Menjalankan transaksi kasir.
-            case "7":
-                await transaksiKasir();
-                break;
-            // Menghentikan perulangan menu utama.
             case "0":
                 console.log("Terima kasih!");
                 berjalan = false;
                 break;
-            // Menangani input menu tidak valid.
             default:
                 console.log("Pilihan tidak valid!");
                 break;
         }
     }
-    // Menutup terminal setelah pengguna keluar.
-    rl.close();
 }
-// Menjalankan program.
+// Menutup terminal setelah pengguna memilih keluar.
+rl.close();
+// menjalankan program.
 main();
 //# sourceMappingURL=KasirWarkop.js.map
