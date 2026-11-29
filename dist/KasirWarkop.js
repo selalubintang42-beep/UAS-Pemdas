@@ -42,10 +42,10 @@ const rl = readline.createInterface({
 });
 // Menyimpan daftar menu awal dalam array.
 const menuWarkop = [
-    { id: 1, nama: "kopi", harga: 8000, tersedia: true },
-    { id: 2, nama: "teh", harga: 5000, tersedia: true },
-    { id: 3, nama: "kopi susu", harga: 12000, tersedia: true },
-    { id: 4, nama: "mie", harga: 10000, tersedia: true },
+    { id: 1, nama: "kopi", harga: 8000, stok: 10, tersedia: true },
+    { id: 2, nama: "teh", harga: 5000, stok: 10, tersedia: true },
+    { id: 3, nama: "kopi susu", harga: 12000, stok: 10, tersedia: true },
+    { id: 4, nama: "mie", harga: 10000, stok: 10, tersedia: true },
 ];
 //menentukan ID untuk menu baru
 let idBerikutnya = 5;
@@ -78,7 +78,8 @@ async function tambahMenu() {
     const nama = (await tanya("Masukkan nama menu: "))
         .toLowerCase()
         .trim();
-    if (nama === "") {
+    // Validasi nama menu kosong.
+    if (!validasiDataKosong(nama)) {
         console.log("Nama menu tidak boleh kosong!");
         return;
     }
@@ -86,16 +87,27 @@ async function tambahMenu() {
         console.log("Menu sudah terdaftar!");
         return;
     }
-    const harga = Number(await tanya("Masukkan harga menu: "));
-    if (!Number.isInteger(harga) || harga <= 0) {
+    // Validasi harga menu.
+    const inputHarga = await tanya("Masukkan harga menu: ");
+    if (!validasiHarga(inputHarga)) {
         console.log("Harga tidak valid!");
         return;
     }
+    const harga = Number(inputHarga);
+    // Validasi stok menu.
+    const inputStok = await tanya("Masukkan stok menu: ");
+    if (!validasiStok(inputStok)) {
+        console.log("Stok tidak valid!");
+        return;
+    }
+    const stok = Number(inputStok);
+    // Membuat data menu baru.
     const menuBaru = {
         id: idBerikutnya,
         nama: nama,
         harga: harga,
-        tersedia: true
+        stok: stok,
+        tersedia: stok > 0
     };
     menuWarkop.push(menuBaru);
     idBerikutnya++;
@@ -103,6 +115,7 @@ async function tambahMenu() {
     console.log("ID Menu:", menuBaru.id);
     console.log("Nama Menu:", menuBaru.nama);
     console.log("Harga Menu: Rp" + menuBaru.harga);
+    console.log("Stok Menu:", menuBaru.stok);
 }
 // Fungsi mencari menu berdasarkan nama.
 function cariMenu(nama) {
@@ -113,25 +126,54 @@ function cariId(id) {
     return menuWarkop.find(menu => menu.id === id);
 }
 // Mengubah nama atau harga menu berdasarkan ID.
+// Mengubah nama, harga, dan stok menu berdasarkan ID.
 async function ubahMenu() {
     tampilkanDaftarMenu();
-    const id = Number(await tanya("Masukkan ID menu yang akan diubah: "));
+    const inputId = await tanya("Masukkan ID menu yang akan diubah: ");
+    // Validasi ID menu.
+    if (!validasiAngka(inputId) || !Number.isInteger(Number(inputId))) {
+        console.log("ID menu tidak valid!");
+        return;
+    }
+    const id = Number(inputId);
     const menu = cariId(id);
-    if (!Number.isInteger(id) || menu === undefined) {
+    if (menu === undefined) {
         console.log("Menu tidak ditemukan.");
         return;
     }
-    const namaBaru = (await tanya("Nama baru (kosongkan untuk tidak mengubah): ")).toLowerCase().trim();
-    const hargaBaru = Number(await tanya("Harga baru (0 untuk tidak mengubah): "));
+    // Input perubahan data.
+    const namaBaru = (await tanya("Nama baru (kosongkan untuk tidak mengubah): "))
+        .toLowerCase()
+        .trim();
+    const inputHarga = await tanya("Harga baru (kosongkan untuk tidak mengubah): ");
+    const inputStok = await tanya("Stok baru (kosongkan untuk tidak mengubah): ");
+    // Validasi nama baru.
+    if (namaBaru !== "") {
+        if (cariMenu(namaBaru) !== undefined) {
+            console.log("Nama menu sudah digunakan!");
+            return;
+        }
+    }
+    // Validasi harga baru.
+    if (inputHarga !== "" && !validasiHarga(inputHarga)) {
+        console.log("Harga tidak valid!");
+        return;
+    }
+    // Validasi stok baru.
+    if (inputStok !== "" && !validasiStok(inputStok)) {
+        console.log("Stok tidak valid!");
+        return;
+    }
+    // Menyimpan perubahan data.
     if (namaBaru !== "") {
         menu.nama = namaBaru;
     }
-    if (hargaBaru !== 0) {
-        if (!Number.isInteger(hargaBaru) || hargaBaru <= 0) {
-            console.log("Harga tidak valid.");
-            return;
-        }
-        menu.harga = hargaBaru;
+    if (inputHarga !== "") {
+        menu.harga = Number(inputHarga);
+    }
+    if (inputStok !== "") {
+        menu.stok = Number(inputStok);
+        menu.tersedia = menu.stok > 0;
     }
     console.log("Data menu berhasil diubah.");
 }
@@ -178,11 +220,38 @@ function validasiJumlah(jumlah) {
         jumlah > 0 &&
         jumlah <= 100;
 }
+// Fungsi memvalidasi input angka.
+function validasiAngka(input) {
+    return input.trim() !== "" &&
+        Number.isFinite(Number(input));
+}
+// Fungsi memvalidasi harga menu.
+function validasiHarga(input) {
+    const harga = Number(input);
+    return validasiAngka(input) &&
+        Number.isInteger(harga) &&
+        harga > 0;
+}
+// Fungsi memvalidasi stok menu.
+function validasiStok(input) {
+    const stok = Number(input);
+    return validasiAngka(input) &&
+        Number.isInteger(stok) &&
+        stok >= 0;
+}
+// Fungsi memvalidasi data kosong.
+function validasiDataKosong(input) {
+    return input.trim() !== "";
+}
 // Fungsi menampilkan menu utama.
 function tampilMenuUtama() {
     console.log("\n=== KASIR WARKOP ===");
     console.log("1. Pesan Menu");
     console.log("2. Lihat Daftar Menu");
+    console.log("3. Tambah Menu");
+    console.log("4. Ubah Menu");
+    console.log("5. Hapus Menu");
+    console.log("6. Cari Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
@@ -424,6 +493,7 @@ async function main() {
             case "0":
                 console.log("Terima kasih!");
                 berjalan = false;
+                rl.close();
                 break;
             default:
                 console.log("Pilihan tidak valid!");
@@ -431,8 +501,6 @@ async function main() {
         }
     }
 }
-// Menutup terminal setelah pengguna memilih keluar.
-rl.close();
-// menjalankan program.
+// Menjalankan program.
 main();
 //# sourceMappingURL=KasirWarkop.js.map
