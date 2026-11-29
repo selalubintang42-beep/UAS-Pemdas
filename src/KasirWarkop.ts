@@ -8,20 +8,20 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-// Menentukan struktur data menu warkop.
 export interface MenuWarkop {
     id: number;
     nama: string;
     harga: number;
+    stok: number;
     tersedia: boolean;
 }
 
 // Menyimpan daftar menu awal dalam array.
-const menuWarkop: MenuWarkop[] = [
-    { id: 1, nama: "kopi", harga: 8000, tersedia: true },
-    { id: 2, nama: "teh", harga: 5000, tersedia: true },
-    { id: 3, nama: "kopi susu", harga: 12000, tersedia: true },
-    { id: 4, nama: "mie", harga: 10000, tersedia: true },
+export const menuWarkop: MenuWarkop[] = [
+    { id: 1, nama: "kopi", harga: 8000, stok: 10, tersedia: true },
+    { id: 2, nama: "teh", harga: 5000, stok: 10, tersedia: true },
+    { id: 3, nama: "kopi susu", harga: 12000, stok: 10, tersedia: true },
+    { id: 4, nama: "mie", harga: 10000, stok: 10, tersedia: true },
 ];
 //menentukan ID untuk menu baru
 let idBerikutnya: number = 5;
@@ -97,11 +97,12 @@ async function tambahMenu(): Promise<void> {
     }
 
     const menuBaru: MenuWarkop = {
-        id: idBerikutnya,
-        nama: nama,
-        harga: harga,
-        tersedia: true
-    };
+    id: idBerikutnya,
+    nama: nama,
+    harga: harga,
+    stok: 10,
+    tersedia: true
+};
 
     menuWarkop.push(menuBaru);
     idBerikutnya++;
