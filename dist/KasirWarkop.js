@@ -123,6 +123,7 @@ function cariId(id) {
     return exports.menuWarkop.find(menu => menu.id === id);
 }
 // Mengubah nama atau harga menu berdasarkan ID.
+// Mengubah nama, harga, dan stok menu berdasarkan ID.
 async function ubahMenu() {
     tampilkanDaftarMenu();
     const id = Number(await tanya("Masukkan ID menu yang akan diubah: "));
@@ -211,11 +212,11 @@ function validasiJumlah(jumlah) {
 function tampilMenuUtama() {
     console.log("\n=== KASIR WARKOP ===");
     console.log("1. Pesan Menu");
-    console.log("2. Lihat Daftar Menu (Read)");
-    console.log("3. Tambah Menu (Create)");
-    console.log("4. Ubah Menu (Update)");
-    console.log("5. Hapus Menu (Delete)");
-    console.log("6. Cari Menu (Search)");
+    console.log("2. Lihat Daftar Menu");
+    console.log("3. Tambah Menu");
+    console.log("4. Ubah Menu");
+    console.log("5. Hapus Menu");
+    console.log("6. Cari Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
@@ -457,6 +458,9 @@ async function main() {
                 break;
             case "6":
                 await cariDataMenu();
+                break;
+            case "7":
+                await readDetailMenu();
                 break;
             case "0":
                 console.log("Terima kasih!");
