@@ -68,47 +68,6 @@ async function tambahMenu(): Promise<void> {
         .toLowerCase()
         .trim();
 
-    if (nama === "") {
-        console.log("Nama menu tidak boleh kosong!");
-        return;
-    }
-
-    if (cariMenu(nama) !== undefined) {
-        console.log("Menu sudah terdaftar!");
-        return;
-    }
-
-    const harga: number = Number(await tanya("Masukkan harga menu: "));
-
-    if (!Number.isInteger(harga) || harga <= 0) {
-        console.log("Harga tidak valid!");
-        return;
-    }
-
-    const menuBaru: MenuWarkop = {
-        id: idBerikutnya,
-        nama: nama,
-        harga: harga,
-        tersedia: true
-    };
-
-    menuWarkop.push(menuBaru);
-    idBerikutnya++;
-
-    console.log("Menu berhasil ditambahkan!");
-    console.log("ID Menu:", menuBaru.id);
-    console.log("Nama Menu:", menuBaru.nama);
-    console.log("Harga Menu: Rp" + menuBaru.harga);
-}
-
-// Fitur Create: Menambahkan menu baru.
-async function tambahMenu(): Promise<void> {
-    console.log("\n=== TAMBAH MENU BARU ===");
-
-    const nama: string = (await tanya("Masukkan nama menu: "))
-        .toLowerCase()
-        .trim();
-
     // Validasi nama menu kosong.
     if (!validasiDataKosong(nama)) {
         console.log("Nama menu tidak boleh kosong!");
@@ -269,6 +228,7 @@ async function ubahMenu(): Promise<void> {
     console.log("Data menu berhasil diubah.");
 }
 
+
 // Menghapus menu berdasarkan ID.
 async function hapusMenu(): Promise<void> {
     tampilkanDaftarMenu();
@@ -353,7 +313,6 @@ function validasiStok(input: string): boolean {
 function validasiDataKosong(input: string): boolean {
     return input.trim() !== "";
 }
-
 
 // Fungsi menampilkan menu utama.
 function tampilMenuUtama(): void {
