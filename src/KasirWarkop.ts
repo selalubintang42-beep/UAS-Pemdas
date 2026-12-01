@@ -130,7 +130,38 @@ function cariId(id: number): MenuWarkop | undefined {
     return menuWarkop.find(menu => menu.id === id);
 }
 
-// Mengubah nama atau harga menu berdasarkan ID.
+
+// Fungsi Read Detail: Menampilkan detail menu berdasarkan ID.
+async function readDetailMenu(): Promise<void> {
+    console.log("\n=== DETAIL MENU ===");
+
+    const inputId: string = await tanya("Masukkan ID menu: ");
+
+    // Validasi ID menu.
+    if (!validasiAngka(inputId) || !Number.isInteger(Number(inputId))) {
+        console.log("ID menu tidak valid!");
+        return;
+    }
+
+    const id: number = Number(inputId);
+
+    // Mencari menu berdasarkan ID menggunakan .find().
+    const menu = cariId(id);
+
+    // Menangani ID yang tidak ditemukan.
+    if (menu === undefined) {
+        console.log("Menu dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+
+    // Menampilkan detail menu.
+    console.log("\n=== DETAIL MENU ===");
+    console.log("ID:", menu.id);
+    console.log("Nama:", menu.nama);
+    console.log("Harga: Rp" + menu.harga);
+    console.log("Stok:", menu.stok);
+    console.log("Tersedia:", menu.tersedia ? "Ya" : "Tidak");
+}
 
 // Mengubah nama, harga, dan stok menu berdasarkan ID.
 async function ubahMenu(): Promise<void> {
@@ -292,6 +323,7 @@ function tampilMenuUtama(): void {
     console.log("4. Ubah Menu");
     console.log("5. Hapus Menu");
     console.log("6. Cari Menu");
+    console.log("7. Read Detail Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
@@ -563,6 +595,10 @@ switch (pilihan) {
     case "6":
         await cariDataMenu();
         break;
+
+    case "7":
+    await readDetailMenu();
+    break;
 
     case "0":
     console.log("Terima kasih!");
