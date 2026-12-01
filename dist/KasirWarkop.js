@@ -122,7 +122,31 @@ function cariMenu(nama) {
 function cariId(id) {
     return exports.menuWarkop.find(menu => menu.id === id);
 }
-// Mengubah nama atau harga menu berdasarkan ID.
+// Fungsi Read Detail: Menampilkan detail menu berdasarkan ID.
+async function readDetailMenu() {
+    console.log("\n=== DETAIL MENU ===");
+    const inputId = await tanya("Masukkan ID menu: ");
+    // Validasi ID menu.
+    if (!validasiAngka(inputId) || !Number.isInteger(Number(inputId))) {
+        console.log("ID menu tidak valid!");
+        return;
+    }
+    const id = Number(inputId);
+    // Mencari menu berdasarkan ID menggunakan .find().
+    const menu = cariId(id);
+    // Menangani ID yang tidak ditemukan.
+    if (menu === undefined) {
+        console.log("Menu dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+    // Menampilkan detail menu.
+    console.log("\n=== DETAIL MENU ===");
+    console.log("ID:", menu.id);
+    console.log("Nama:", menu.nama);
+    console.log("Harga: Rp" + menu.harga);
+    console.log("Stok:", menu.stok);
+    console.log("Tersedia:", menu.tersedia ? "Ya" : "Tidak");
+}
 // Mengubah nama, harga, dan stok menu berdasarkan ID.
 async function ubahMenu() {
     tampilkanDaftarMenu();
@@ -194,7 +218,7 @@ async function cariDataMenu() {
     console.log("Jumlah hasil:", hasilPencarian.length);
 }
 // Fungsi memvalidasi nama pelanggan.
-function validasiNama(nama) {
+function validasiAngka(nama) {
     return nama.trim() !== "";
 }
 // Fungsi memvalidasi pilihan menu.
@@ -212,14 +236,22 @@ function validasiJumlah(jumlah) {
 function tampilMenuUtama() {
     console.log("\n=== KASIR WARKOP ===");
     console.log("1. Pesan Menu");
-    console.log("2. Lihat Daftar Menu");
-    console.log("3. Tambah Menu");
-    console.log("4. Ubah Menu");
-    console.log("5. Hapus Menu");
-    console.log("6. Cari Menu");
+    console.log("2. Lihat Daftar Menu (Read)");
+    console.log("3. Tambah Menu (Create)");
+    console.log("4. Ubah Menu (Update)");
+    console.log("5. Hapus Menu (Delete)");
+    console.log("6. Cari Menu (Search)");
+    console.log("7. Read Detail Menu");
     console.log("0. Keluar");
     console.log("==================================");
 }
+// Fungsi transaksi kasir.
+console.log("4. Ubah Menu (Update)");
+console.log("5. Hapus Menu (Delete)");
+console.log("6. Cari Menu (Search)");
+console.log("7. Read Detail Menu");
+console.log("0. Keluar");
+console.log("==================================");
 // Fungsi transaksi kasir.
 async function transaksiKasir() {
     console.log("\n=== KASIR WARKOP ===");
@@ -227,7 +259,7 @@ async function transaksiKasir() {
     tampilkanDaftarMenu();
     // Input nama, menu, dan jumlah.
     const nama = await tanya("Nama: ");
-    if (!validasiNama(nama)) {
+    if (!validasiAngka(nama)) {
         console.log("Nama tidak boleh kosong!");
         return;
     }
@@ -455,6 +487,9 @@ async function main() {
                 break;
             case "5":
                 await hapusMenu();
+                break;
+            case "6":
+                await cariDataMenu();
                 break;
             case "6":
                 await cariDataMenu();
