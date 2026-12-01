@@ -124,9 +124,7 @@ function cariId(id: number): MenuWarkop | undefined {
     return menuWarkop.find(menu => menu.id === id);
 }
 
-<<<<<<< HEAD
-// Mengubah nama atau harga menu berdasarkan ID.
-=======
+
 
 // Fungsi Read Detail: Menampilkan detail menu berdasarkan ID.
 async function readDetailMenu(): Promise<void> {
@@ -161,7 +159,6 @@ async function readDetailMenu(): Promise<void> {
 }
 
 // Mengubah nama, harga, dan stok menu berdasarkan ID.
->>>>>>> 6a1ea68a5af30595a866ddb3eecf76860e8de55d
 async function ubahMenu(): Promise<void> {
     tampilkanDaftarMenu();
 
@@ -268,7 +265,7 @@ async function cariDataMenu(): Promise<void> {
 
 
 // Fungsi memvalidasi nama pelanggan.
-function validasiNama(nama: string): boolean {
+function validasiAngka(nama: string): boolean {
     return nama.trim() !== "";
 }
 
@@ -290,23 +287,25 @@ function validasiJumlah(jumlah: number): boolean {
 function tampilMenuUtama(): void {
     console.log("\n=== KASIR WARKOP ===");
     console.log("1. Pesan Menu");
-<<<<<<< HEAD
     console.log("2. Lihat Daftar Menu (Read)");
     console.log("3. Tambah Menu (Create)");
     console.log("4. Ubah Menu (Update)");
     console.log("5. Hapus Menu (Delete)");
     console.log("6. Cari Menu (Search)");
-=======
-    console.log("2. Lihat Daftar Menu");
-    console.log("3. Tambah Menu");
-    console.log("4. Ubah Menu");
-    console.log("5. Hapus Menu");
-    console.log("6. Cari Menu");
     console.log("7. Read Detail Menu");
->>>>>>> 6a1ea68a5af30595a866ddb3eecf76860e8de55d
     console.log("0. Keluar");
     console.log("==================================");
 }
+
+
+// Fungsi transaksi kasir.
+    console.log("4. Ubah Menu (Update)");
+    console.log("5. Hapus Menu (Delete)");
+    console.log("6. Cari Menu (Search)");
+    console.log("7. Read Detail Menu");
+    console.log("0. Keluar");
+    console.log("==================================");
+
 
 
 // Fungsi transaksi kasir.
@@ -318,7 +317,7 @@ async function transaksiKasir(): Promise<void> {
 
     // Input nama, menu, dan jumlah.
     const nama: string = await tanya("Nama: ");
-        if (!validasiNama(nama)) {
+        if (!validasiAngka(nama)) {
         console.log("Nama tidak boleh kosong!");
         return;
     }
@@ -586,11 +585,6 @@ async function main(): Promise<void> {
                 await cariDataMenu();
                 break;
 
-<<<<<<< HEAD
-            case "0":
-                console.log("Terima kasih!");
-                berjalan = false;
-=======
     case "6":
         await cariDataMenu();
         break;
@@ -602,7 +596,6 @@ async function main(): Promise<void> {
     case "0":
     console.log("Terima kasih!");
     berjalan = false;
->>>>>>> 6a1ea68a5af30595a866ddb3eecf76860e8de55d
     rl.close();
                 break;
 
