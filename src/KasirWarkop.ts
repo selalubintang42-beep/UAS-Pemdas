@@ -229,7 +229,7 @@ async function ubahMenu(): Promise<void> {
 }
 
 
-// Menghapus menu berdasarkan ID.
+// Menghapus menu berdasarkan ID..
 async function hapusMenu(): Promise<void> {
     tampilkanDaftarMenu();
 
@@ -606,7 +606,7 @@ switch (pilihan) {
     rl.close();
     break;
 
-    default:
+    default: 
         console.log("Pilihan tidak valid!");
         break;
 }
