@@ -43,10 +43,16 @@ function tanya(teks: string): Promise<string> {
 function tampilkanDaftarMenu(): void {
     console.log("\n=== DAFTAR MENU WARKOP ===");
 
-    let jumlahMenu: number = 0;
-    let jumlahTersedia: number = 0;
+    // Menangani kondisi ketika data menu kosong.
+    if (menuWarkop.length === 0) {
+        console.log("Belum ada data menu.");
+        return;
+    }
 
-    // Perulangan forEach untuk menampilkan daftar menu.
+    let jumlahMenu: number = 0;
+    let jumlahTersedia: number = 0;  
+    
+// Perulangan forEach untuk menampilkan daftar menu.
     menuWarkop.forEach((menu, index) => {
         const nomorUrut: number = index + 1;
 
