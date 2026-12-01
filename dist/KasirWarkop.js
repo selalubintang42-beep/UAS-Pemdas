@@ -63,6 +63,11 @@ function tanya(teks) {
 // Fungsi menampilkan seluruh daftar menu.
 function tampilkanDaftarMenu() {
     console.log("\n=== DAFTAR MENU WARKOP ===");
+    // Menangani kondisi ketika data menu kosong.
+    if (exports.menuWarkop.length === 0) {
+        console.log("Belum ada data menu.");
+        return;
+    }
     let jumlahMenu = 0;
     let jumlahTersedia = 0;
     // Perulangan forEach untuk menampilkan daftar menu.
