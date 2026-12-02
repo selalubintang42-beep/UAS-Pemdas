@@ -5,5 +5,4 @@ export interface MenuWarkop {
     stok: number;
     tersedia: boolean;
 }
-export declare const menuWarkop: MenuWarkop[];
 //# sourceMappingURL=KasirWarkop.d.ts.map
