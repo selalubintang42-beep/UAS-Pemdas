@@ -245,14 +245,18 @@ async function hapusMenu() {
         console.log("Konfirmasi tidak valid! Masukkan Y atau N.");
         return;
     }
-    // Membatalkan penghapusan.
-    if (konfirmasi === "N") {
-        console.log("Penghapusan menu dibatalkan.");
-        return;
+    // Mengubah keputusan pengguna menjadi boolean.
+    const keputusanHapus = konfirmasi === "Y";
+    // Menampilkan nilai boolean.
+    console.log("Keputusan penghapusan:", keputusanHapus);
+    // Memeriksa keputusan penghapusan.
+    if (keputusanHapus) {
+        menuWarkop.splice(indeks, 1);
+        console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
     }
-    // Menghapus menu setelah pengguna memilih Y.
-    menuWarkop.splice(indeks, 1);
-    console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
+    else {
+        console.log("Penghapusan menu dibatalkan.");
+    }
 }
 // Menampilkan hasil pencarian menu berdasarkan nama atau ID.
 async function cariDataMenu() {
