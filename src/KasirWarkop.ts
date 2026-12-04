@@ -232,22 +232,56 @@ if (namaBaru !== "") {
     console.log("Data menu berhasil diubah.");
 }
 
+ // Menghapus menu berdasarkan ID.
 
 // Menghapus menu berdasarkan ID..
 async function hapusMenu(): Promise<void> {
+    console.log("\n=== HAPUS MENU ===");
+
+    // Menampilkan daftar menu.
     tampilkanDaftarMenu();
 
-    const id: number = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
-    const indeks = menuWarkop.findIndex(menu => menu.id === id);
+    // Meminta ID menu yang akan dihapus.
+    const inputId: string = await tanya("Masukkan ID menu yang akan dihapus: ");
 
-    if (!Number.isInteger(id) || indeks === -1) {
-        console.log("Menu tidak ditemukan.");
+    // Validasi ID menu.
+    if (
+        !validasiAngka(inputId) ||
+        !Number.isInteger(Number(inputId)) ||
+        Number(inputId) <= 0
+    ) {
+        console.log("ID menu tidak valid!");
         return;
     }
 
-    menuWarkop.splice(indeks, 1);
-    console.log("Menu berhasil dihapus.");
+    // Mengubah input menjadi angka.
+    const id: number = Number(inputId);
+
+    // Mencari menu berdasarkan ID.
+    const menuDihapus = cariId(id);
+
+    // Memeriksa apakah ID ditemukan.
+    if (menuDihapus === undefined) {
+        console.log("Menu tidak ditemukan!");
+        return;
+    }
+
+    // Mencari posisi menu di dalam array.
+    const indeks: number = menuWarkop.findIndex(
+        menu => menu.id === id
+    );
+
+    // Memastikan posisi menu ditemukan.
+if (indeks === -1) {
+    console.log("Menu tidak ditemukan!");
+    return;
 }
+
+// Menghapus menu dari array.
+menuWarkop.splice(indeks, 1);
+console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
+}
+
 
 // Menampilkan hasil pencarian menu berdasarkan nama atau ID.
 async function cariDataMenu(): Promise<void> {
