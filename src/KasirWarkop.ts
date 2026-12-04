@@ -297,15 +297,19 @@ if (konfirmasi !== "Y" && konfirmasi !== "N") {
     return;
 }
 
-// Membatalkan penghapusan.
-if (konfirmasi === "N") {
-    console.log("Penghapusan menu dibatalkan.");
-    return;
-}
+// Mengubah keputusan pengguna menjadi boolean.
+const keputusanHapus: boolean = konfirmasi === "Y";
 
-// Menghapus menu setelah pengguna memilih Y.
-menuWarkop.splice(indeks, 1);
-console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
+// Menampilkan nilai boolean.
+console.log("Keputusan penghapusan:", keputusanHapus);
+
+// Memeriksa keputusan penghapusan.
+if (keputusanHapus) {
+    menuWarkop.splice(indeks, 1);
+    console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
+} else {
+    console.log("Penghapusan menu dibatalkan.");
+}
 
 }
 
