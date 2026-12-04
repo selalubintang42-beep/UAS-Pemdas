@@ -192,12 +192,15 @@ async function ubahMenu(): Promise<void> {
     const inputStok: string = await tanya("Stok baru (kosongkan untuk tidak mengubah): ");
 
     // Validasi nama baru.
-    if (namaBaru !== "") {
-        if (cariMenu(namaBaru) !== undefined) {
-            console.log("Nama menu sudah digunakan!");
-            return;
-        }
+   // Validasi nama baru.
+if (namaBaru !== "") {
+    const menuNama = cariMenu(namaBaru);
+
+    if (menuNama !== undefined && menuNama.id !== menu.id) {
+        console.log("Nama menu sudah digunakan!");
+        return;
     }
+}
 
     // Validasi harga baru.
     if (inputHarga !== "" && !validasiHarga(inputHarga)) {
@@ -209,6 +212,7 @@ async function ubahMenu(): Promise<void> {
     if (inputStok !== "" && !validasiStok(inputStok)) {
         console.log("Stok tidak valid!");
         return;
+
     }
 
     // Menyimpan perubahan data.
@@ -352,48 +356,57 @@ async function transaksiKasir(): Promise<void> {
     // BAGIAN TUGAS: IF PADA ALUR PEMILIHAN MENU
     // ========================================
 
+
+
     // IF MENU 1: Memeriksa input menu kosong.
     if (menu === "") {
         console.log("Menu tidak boleh kosong!");
         return;
     }
 
+    // Mencari data menu berdasarkan nama.
+    const dataMenu = cariMenu(menu);
+    console.log("Menu yang dimasukkan:", JSON.stringify(menu));
+    console.log("Data menu ditemukan:", dataMenu);
+
     // IF MENU 2: Memeriksa ketersediaan menu.
-    // Kondisi majemuk dan nested tingkat 1.
-    if (
-        menu === "kopi" ||
-        menu === "teh" ||
-        menu === "kopi susu" ||
-        menu === "mie"
-    ) {
-
-        // IF MENU 3: Memeriksa kelompok menu kopi.
-        // Nested tingkat 2.
-        if (menu === "kopi" || menu === "kopi susu") {
-
-            // IF MENU 4: Menentukan pilihan kopi.
-            // Nested tingkat 3.
-            if (menu === "kopi") {
-                console.log("Menu kopi dipilih.");
-            } else {
-                console.log("Menu kopi susu dipilih.");
-            }
-
-        } else if (menu === "teh") {
-            console.log("Menu teh dipilih.");
-
-        } else {
-            console.log("Menu mie dipilih.");
-        }
-
-    } else {
+    if (dataMenu === undefined || !dataMenu.tersedia) {
         console.log("Menu tidak tersedia!");
         return;
     }
 
-    // ========================================
-    // AKHIR BAGIAN TUGAS IF PEMILIHAN MENU
-    // ========================================
+    // Memeriksa apakah stok mencukupi.
+    if (dataMenu.stok < jumlah) {
+        console.log("Stok menu tidak mencukupi!");
+        console.log("Stok tersedia:", dataMenu.stok);
+        return;
+    }
+
+    // IF MENU 3: Menentukan kelompok menu.
+    if (menu === "kopi" || menu === "kopi susu") {
+        if (menu === "kopi") {
+            console.log("Menu kopi dipilih.");
+        } else {
+            console.log("Menu kopi susu dipilih.");
+        }
+    } else if (menu === "teh") {
+        console.log("Menu teh dipilih.");
+    } else if (menu === "mie") {
+        console.log("Menu mie dipilih.");
+    } else {
+        console.log("Menu " + menu + " dipilih.");
+    }
+
+    // IF MENU 4: Validasi jumlah pesanan.
+    if (jumlah <= 0 || jumlah > 100) {
+        console.log("Jumlah tidak valid!");
+        return;
+    } else if (jumlah > 0 && jumlah <= 100) {
+        console.log("Jumlah valid.");
+    } else {
+        console.log("Input salah.");
+        return;
+    }
 
     // IF 2: Validasi jumlah.
     if (jumlah <= 0 || jumlah > 100) {
@@ -405,16 +418,6 @@ async function transaksiKasir(): Promise<void> {
 
     } else {
         console.log("Input salah.");
-        return;
-    }
-
-    
-        // Mengambil data menu berdasarkan nama.
-    const dataMenu = cariMenu(menu);
-
-    // Memeriksa apakah menu ditemukan.
-    if (dataMenu === undefined) {
-        console.log("Harga tidak ditemukan.");
         return;
     }
 
