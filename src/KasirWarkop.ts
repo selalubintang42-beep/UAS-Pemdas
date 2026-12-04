@@ -191,6 +191,7 @@ async function ubahMenu(): Promise<void> {
     const inputHarga: string = await tanya("Harga baru (kosongkan untuk tidak mengubah): ");
     const inputStok: string = await tanya("Stok baru (kosongkan untuk tidak mengubah): ");
 
+    // Validasi nama baru.
    // Validasi nama baru.
 if (namaBaru !== "") {
     const menuNama = cariMenu(namaBaru);
@@ -232,6 +233,8 @@ if (namaBaru !== "") {
 }
 
  // Menghapus menu berdasarkan ID.
+
+// Menghapus menu berdasarkan ID..
 async function hapusMenu(): Promise<void> {
     console.log("\n=== HAPUS MENU ===");
 
