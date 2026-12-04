@@ -172,6 +172,7 @@ async function ubahMenu() {
     const inputHarga = await tanya("Harga baru (kosongkan untuk tidak mengubah): ");
     const inputStok = await tanya("Stok baru (kosongkan untuk tidak mengubah): ");
     // Validasi nama baru.
+    // Validasi nama baru.
     if (namaBaru !== "") {
         const menuNama = cariMenu(namaBaru);
         if (menuNama !== undefined && menuNama.id !== menu.id) {
@@ -203,6 +204,7 @@ async function ubahMenu() {
     console.log("Data menu berhasil diubah.");
 }
 // Menghapus menu berdasarkan ID.
+// Menghapus menu berdasarkan ID..
 async function hapusMenu() {
     console.log("\n=== HAPUS MENU ===");
     // Menampilkan daftar menu.

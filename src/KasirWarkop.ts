@@ -170,9 +170,14 @@ async function ubahMenu(): Promise<void> {
     const inputId: string = await tanya("Masukkan ID menu yang akan diubah: ");
 
     // Validasi ID menu.
-    if (!validasiAngka(inputId) || !Number.isInteger(Number(inputId))) {
-        console.log("ID menu tidak valid!");
-        return;
+    // Validasi ID menu.
+    if (
+    !validasiAngka(inputId) ||
+    !Number.isInteger(Number(inputId)) ||
+    Number(inputId) <= 0
+    ) {
+    console.log("ID menu tidak valid!");
+    return;
     }
 
     const id: number = Number(inputId);
@@ -277,9 +282,31 @@ if (indeks === -1) {
     return;
 }
 
-// Menghapus menu dari array.
+
+// Meminta konfirmasi sebelum menghapus menu.
+const konfirmasi: string = (
+    await tanya(
+        "Yakin ingin menghapus menu " +
+        menuDihapus.nama + "? (Y/N): "
+    )
+).toUpperCase();
+
+// Memvalidasi input konfirmasi.
+if (konfirmasi !== "Y" && konfirmasi !== "N") {
+    console.log("Konfirmasi tidak valid! Masukkan Y atau N.");
+    return;
+}
+
+// Membatalkan penghapusan.
+if (konfirmasi === "N") {
+    console.log("Penghapusan menu dibatalkan.");
+    return;
+}
+
+// Menghapus menu setelah pengguna memilih Y.
 menuWarkop.splice(indeks, 1);
 console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
+
 }
 
 
@@ -379,85 +406,68 @@ async function transaksiKasir(): Promise<void> {
         console.log("Nama tidak boleh kosong!");
         return;
     }
-    const menu: string = (await tanya("Pilih menu: ")).toLowerCase().trim();
-    const jumlah: number = Number(await tanya("Jumlah: "));
-        if (!validasiJumlah(jumlah)) {
-        console.log("Jumlah tidak valid!");
-        return;
-    }
+    
+// Memasukkan nama menu.
+const menu: string = (
+    await tanya("Pilih menu: ")
+).toLowerCase().trim();
 
-    // ========================================
-    // BAGIAN TUGAS: IF PADA ALUR PEMILIHAN MENU
-    // ========================================
+// IF MENU 1: Memeriksa input menu kosong.
+if (menu === "") {
+    console.log("Menu tidak boleh kosong!");
+    return;
+}
 
+// Mencari data menu berdasarkan nama.
+const dataMenu = cariMenu(menu);
 
+// IF MENU 2: Memeriksa ketersediaan menu.
+if (dataMenu !== undefined && dataMenu.tersedia) {
 
-    // IF MENU 1: Memeriksa input menu kosong.
-    if (menu === "") {
-        console.log("Menu tidak boleh kosong!");
-        return;
-    }
-
-    // Mencari data menu berdasarkan nama.
-    const dataMenu = cariMenu(menu);
-    console.log("Menu yang dimasukkan:", JSON.stringify(menu));
-    console.log("Data menu ditemukan:", dataMenu);
-
-    // IF MENU 2: Memeriksa ketersediaan menu.
-    if (dataMenu === undefined || !dataMenu.tersedia) {
-        console.log("Menu tidak tersedia!");
-        return;
-    }
-
-    // Memeriksa apakah stok mencukupi.
-    if (dataMenu.stok < jumlah) {
-        console.log("Stok menu tidak mencukupi!");
-        console.log("Stok tersedia:", dataMenu.stok);
-        return;
-    }
-
-    // IF MENU 3: Menentukan kelompok menu.
+    // IF MENU 3: Menentukan kelompok menu kopi.
     if (menu === "kopi" || menu === "kopi susu") {
+
+        // IF MENU 4: Menentukan jenis kopi.
         if (menu === "kopi") {
             console.log("Menu kopi dipilih.");
         } else {
             console.log("Menu kopi susu dipilih.");
         }
+
     } else if (menu === "teh") {
         console.log("Menu teh dipilih.");
+
     } else if (menu === "mie") {
         console.log("Menu mie dipilih.");
+
     } else {
         console.log("Menu " + menu + " dipilih.");
     }
 
-    // IF MENU 4: Validasi jumlah pesanan.
-    if (jumlah <= 0 || jumlah > 100) {
-        console.log("Jumlah tidak valid!");
-        return;
-    } else if (jumlah > 0 && jumlah <= 100) {
-        console.log("Jumlah valid.");
-    } else {
-        console.log("Input salah.");
-        return;
+} else {
+    console.log("Menu tidak tersedia!");
+    return;
+}
+
+// Memasukkan jumlah pesanan setelah menu valid.
+const jumlah: number = Number(await tanya("Jumlah: "));
+
+// Memvalidasi jumlah pesanan.
+if (!validasiJumlah(jumlah)) {
+    console.log("Jumlah tidak valid!");
+    return;
+}
+
+// Memeriksa kecukupan stok menu.
+if (dataMenu.stok < jumlah) {
+    console.log("Stok menu tidak mencukupi!");
+    console.log("Stok tersedia:", dataMenu.stok);
+    return;
     }
 
-    // IF 2: Validasi jumlah.
-    if (jumlah <= 0 || jumlah > 100) {
-        console.log("Jumlah tidak valid!");
-        return;
-
-    } else if (jumlah > 0 && jumlah <= 100) {
-        console.log("Jumlah valid.");
-
-    } else {
-        console.log("Input salah.");
-        return;
-    }
-
-    // Mengambil harga menu.
-    const harga = dataMenu.harga;
-
+    console.log("Jumlah valid.");
+    //Mengambil harga menu
+    const harga= dataMenu.harga;
     // Menghitung subtotal.
     const subtotal: number = harga * jumlah;
 
@@ -605,7 +615,6 @@ async function main(): Promise<void> {
 
         const pilihan: string = await tanya("Pilih menu utama: ");
 
-        // Menentukan pilihan menggunakan SWITCH.
        // Menentukan pilihan menggunakan SWITCH.
 switch (pilihan) {
 
