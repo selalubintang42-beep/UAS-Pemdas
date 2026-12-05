@@ -16,8 +16,8 @@
 
 | No | Nama Anggota | NIM | Username GitHub | Link Pull Request |
 |---|---|---|---|---|
-| 1 | Haura Rifki | 263140707111013 | @haurarifki |https://github.com/selalubintang42-beep/UAS-Pemdas/pull/40|
-| 2 | Ardenta Dica Evanandy | 263140707111018 | @Ardenta-dica |https://github.com/selalubintang42-beep/UAS-Pemdas/pull/41 |
+| 1 | Haura Rifki | 263140707111013 | @haurarifki |https://github.com/selalubintang42-beep/UAS-Pemdas/pull/26|
+| 2 | Ardenta Dica Evanandy | 263140707111018 | @Ardenta-dica |https://github.com/selalubintang42-beep/UAS-Pemdas/pull/43|
 | 3 |BINTANG BANGKIT SUBANDI | 263140707111006 | @selalubintang42-beep | https://github.com/selalubintang42-beep/UAS-Pemdas/pull/31|
 
 ## Ketentuan Kolaborasi
