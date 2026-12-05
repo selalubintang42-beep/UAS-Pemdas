@@ -62,6 +62,11 @@ function tanya(teks) {
 // Fungsi menampilkan seluruh daftar menu.
 function tampilkanDaftarMenu() {
     console.log("\n=== DAFTAR MENU WARKOP ===");
+    // Menangani kondisi ketika array menu kosong.
+    if (menuWarkop.length === 0) {
+        console.log("Belum ada data menu.");
+        return;
+    }
     let jumlahMenu = 0;
     // Menampilkan data dan menghitung jumlah menu.
     menuWarkop.forEach((menu, index) => {
@@ -69,8 +74,16 @@ function tampilkanDaftarMenu() {
         console.log(`${nomorUrut}. ${menu.nama} - Rp${menu.harga} (ID: ${menu.id})`);
         jumlahMenu += 1;
     });
+    // Menghitung jumlah menu yang tersedia.
+    let jumlahTersedia = 0;
+    for (let i = 0; i < menuWarkop.length; i++) {
+        if (menuWarkop[i]?.tersedia) {
+            jumlahTersedia += 1;
+        }
+    }
     // Menampilkan jumlah seluruh jenis menu.
     console.log("Jumlah jenis menu:", jumlahMenu);
+    console.log("Jumlah menu tersedia:", jumlahTersedia);
 }
 // Fitur Create: Menambahkan menu baru.
 async function tambahMenu() {
@@ -155,7 +168,6 @@ async function ubahMenu() {
     tampilkanDaftarMenu();
     const inputId = await tanya("Masukkan ID menu yang akan diubah: ");
     // Validasi ID menu.
-    // Validasi ID menu.
     if (!validasiAngka(inputId) ||
         !Number.isInteger(Number(inputId)) ||
         Number(inputId) <= 0) {
@@ -206,7 +218,6 @@ async function ubahMenu() {
     }
     console.log("Data menu berhasil diubah.");
 }
-// Menghapus menu berdasarkan ID.
 // Menghapus menu berdasarkan ID..
 async function hapusMenu() {
     console.log("\n=== HAPUS MENU ===");
@@ -258,21 +269,113 @@ async function hapusMenu() {
         console.log("Penghapusan menu dibatalkan.");
     }
 }
-// Menampilkan hasil pencarian menu berdasarkan nama atau ID.
+// Menampilkan menu pencarian berdasarkan kata kunci dan filter.
 async function cariDataMenu() {
-    const nama = (await tanya("Masukkan nama atau ID menu: ")).trim();
-    if (nama === "") {
-        console.log("Pencarian tidak boleh kosong!");
+    console.log("\n=== PENCARIAN MENU ===");
+    console.log("1. Cari berdasarkan kata kunci");
+    console.log("2. Filter berdasarkan kategori");
+    console.log("3. Filter berdasarkan rentang harga");
+    console.log("0. Kembali ke menu utama");
+    const pilihan = await tanya("Pilih jenis pencarian: ");
+    let hasilPencarian = [];
+    switch (pilihan) {
+        // Pencarian berdasarkan kata kunci atau ID.
+        case "1": {
+            const keyword = (await tanya("Masukkan kata kunci atau ID: ")).toLowerCase().trim();
+            // Validasi kata kunci kosong.
+            if (keyword === "") {
+                console.log("Kata kunci tidak boleh kosong!");
+                return;
+            }
+            // Mencari seluruh menu yang sesuai kata kunci.
+            hasilPencarian = menuWarkop.filter(menu => menu.nama.toLowerCase().includes(keyword) ||
+                String(menu.id) === keyword);
+            break;
+        }
+        // Pencarian berdasarkan kategori menu.
+        case "2": {
+            console.log("Kategori yang tersedia:");
+            console.log("- Minuman kopi");
+            console.log("- Minuman teh");
+            console.log("- Makanan");
+            console.log("- Lainnya");
+            const kategori = (await tanya("Masukkan kategori: ")).toLowerCase().trim();
+            // Validasi pilihan kategori.
+            if (kategori !== "minuman kopi" &&
+                kategori !== "minuman teh" &&
+                kategori !== "makanan" &&
+                kategori !== "lainnya") {
+                console.log("Kategori tidak valid!");
+                return;
+            }
+            // Memfilter menu berdasarkan kategori.
+            hasilPencarian = menuWarkop.filter(menu => {
+                let jenis;
+                if (menu.nama === "kopi" ||
+                    menu.nama === "kopi susu") {
+                    jenis = "minuman kopi";
+                }
+                else if (menu.nama === "teh") {
+                    jenis = "minuman teh";
+                }
+                else if (menu.nama === "mie") {
+                    jenis = "makanan";
+                }
+                else {
+                    jenis = "lainnya";
+                }
+                return jenis === kategori;
+            });
+            break;
+        }
+        // Pencarian berdasarkan rentang harga.
+        case "3": {
+            const inputMin = await tanya("Masukkan harga minimum: ");
+            const inputMax = await tanya("Masukkan harga maksimum: ");
+            // Validasi input harga.
+            if (!validasiStok(inputMin) ||
+                !validasiStok(inputMax)) {
+                console.log("Rentang harga tidak valid!");
+                return;
+            }
+            const hargaMin = Number(inputMin);
+            const hargaMax = Number(inputMax);
+            // Memeriksa urutan rentang harga.
+            if (hargaMin > hargaMax) {
+                console.log("Harga minimum tidak boleh melebihi harga maksimum!");
+                return;
+            }
+            // Memfilter menu sesuai rentang harga.
+            hasilPencarian = menuWarkop.filter(menu => menu.harga >= hargaMin &&
+                menu.harga <= hargaMax);
+            break;
+        }
+        // Kembali ke menu utama.
+        case "0":
+            return;
+        // Menangani pilihan yang tidak valid.
+        default:
+            console.log("Pilihan pencarian tidak valid!");
+            return;
+    }
+    // Menangani hasil pencarian kosong.
+    if (hasilPencarian.length === 0) {
+        console.log("Menu tidak ditemukan!");
+        console.log("Jumlah hasil pencarian: 0");
         return;
     }
-    const menuNama = cariMenu(nama);
-    const menuId = cariId(Number(nama));
-    const menu = menuNama ?? menuId;
-    if (menu === undefined) {
-        console.log("Menu tidak ditemukan.");
-        return;
+    // Menampilkan seluruh hasil pencarian.
+    console.log("\n=== HASIL PENCARIAN ===");
+    for (const menu of hasilPencarian) {
+        console.log("ID:", menu.id);
+        console.log("Nama:", menu.nama);
+        console.log("Harga: Rp" + menu.harga);
+        console.log("Stok:", menu.stok);
+        console.log("Tersedia:", menu.tersedia ? "Ya" : "Tidak");
+        console.log("----------------------------");
     }
-    console.log(`${menu.nama} - Rp${menu.harga} (ID: ${menu.id}, Tersedia: ${menu.tersedia ? "Ya" : "Tidak"})`);
+    // Menampilkan jumlah hasil pencarian.
+    console.log("Jumlah hasil pencarian:", hasilPencarian.length);
 }
 // Fungsi memvalidasi nama pelanggan.
 function validasiNama(nama) {
@@ -324,6 +427,10 @@ function tampilMenuUtama() {
     console.log("7. Read Detail Menu");
     console.log("0. Keluar");
     console.log("==================================");
+}
+// Menghitung subtotal harga pesanan.
+function hitungSubtotal(harga, jumlah) {
+    return harga * jumlah;
 }
 // Fungsi transaksi kasir.
 async function transaksiKasir() {
@@ -387,8 +494,8 @@ async function transaksiKasir() {
     console.log("Jumlah valid.");
     //Mengambil harga menu
     const harga = dataMenu.harga;
-    // Menghitung subtotal.
-    const subtotal = harga * jumlah;
+    // Menghitung subtotal menggunakan fungsi.
+    const subtotal = hitungSubtotal(harga, jumlah);
     // IF 3: Menentukan kategori pesanan.
     let kategori;
     if (subtotal >= 100000) {
@@ -490,22 +597,20 @@ async function transaksiKasir() {
     if (bayar >= total) {
         let kembali = bayar;
         kembali -= total;
-        // Nested SWITCH.
-        if (kembali >= 50000) {
-            switch (true) {
-                case kembali >= 100000:
-                    console.log("Kembalian sangat besar.");
-                    break;
-                case kembali >= 50000:
-                    console.log("Kembalian besar.");
-                    break;
-                default:
-                    console.log("Transaksi berhasil.");
-                    break;
-            }
-        }
-        else {
-            console.log("Transaksi berhasil.");
+        // Nested SWITCH untuk menentukan kategori kembalian.
+        switch (true) {
+            case kembali >= 100000:
+                console.log("Kembalian sangat besar.");
+                break;
+            case kembali >= 50000:
+                console.log("Kembalian besar.");
+                break;
+            case kembali > 0:
+                console.log("Kembalian reguler.");
+                break;
+            default:
+                console.log("Transaksi berhasil.");
+                break;
         }
         console.log("Kembalian: Rp" + kembali);
     }
