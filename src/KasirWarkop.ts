@@ -232,77 +232,63 @@ if (namaBaru !== "") {
     console.log("Data menu berhasil diubah.");
 }
 
- // Menghapus menu berdasarkan ID.
 
 // Menghapus menu berdasarkan ID..
 async function hapusMenu(): Promise<void> {
-    console.log("\n=== HAPUS MENU ===");
-
-    // Menampilkan daftar menu.
     tampilkanDaftarMenu();
 
-    // Meminta ID menu yang akan dihapus.
-    const inputId: string = await tanya("Masukkan ID menu yang akan dihapus: ");
+    const id: number = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
+    const indeks = menuWarkop.findIndex(menu => menu.id === id);
 
-    // Validasi ID menu.
-    if (
-        !validasiAngka(inputId) ||
-        !Number.isInteger(Number(inputId)) ||
-        Number(inputId) <= 0
-    ) {
-        console.log("ID menu tidak valid!");
-        return;
-    }
-
-    // Mengubah input menjadi angka.
-    const id: number = Number(inputId);
-
-    // Mencari menu berdasarkan ID.
-    const menuDihapus = cariId(id);
-
-    // Memeriksa apakah ID ditemukan.
-    if (menuDihapus === undefined) {
-        console.log("Menu tidak ditemukan!");
-        return;
-    }
-
-    // Mencari posisi menu di dalam array.
-    const indeks: number = menuWarkop.findIndex(
-        menu => menu.id === id
-    );
-
-    // Memastikan posisi menu ditemukan.
-if (indeks === -1) {
-    console.log("Menu tidak ditemukan!");
-    return;
-}
-
-// Menghapus menu dari array.
-menuWarkop.splice(indeks, 1);
-console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
-}
-
-
-// Menampilkan hasil pencarian menu berdasarkan nama atau ID.
-async function cariDataMenu(): Promise<void> {
-    const nama: string = (await tanya("Masukkan nama atau ID menu: ")).trim();
-
-    if (nama === "") {
-        console.log("Pencarian tidak boleh kosong!");
-        return;
-    }
-
-    const menuNama = cariMenu(nama);
-    const menuId = cariId(Number(nama));
-    const menu = menuNama ?? menuId;
-
-    if (menu === undefined) {
+    if (!Number.isInteger(id) || indeks === -1) {
         console.log("Menu tidak ditemukan.");
         return;
     }
 
-    console.log(`${menu.nama} - Rp${menu.harga} (ID: ${menu.id}, Tersedia: ${menu.tersedia ? "Ya" : "Tidak"})`);
+    menuWarkop.splice(indeks, 1);
+    console.log("Menu berhasil dihapus.");
 }
+
+
+// Menampilkan hasil pencarian menu berdasarkan kata kunci.
+async function cariDataMenu(): Promise<void> {
+    console.log("\n=== PENCARIAN MENU ===");
+
+    const keyword: string = (await tanya("Masukkan kata kunci menu: "))
+        .toLowerCase()
+        .trim();
+
+    // Validasi kata kunci kosong.
+    if (keyword === "") {
+        console.log("Kata kunci tidak boleh kosong!");
+        return;
+    }
+
+    // Mencari menu berdasarkan nama yang mengandung kata kunci.
+    const hasilPencarian = menuWarkop.filter((menu) =>
+        menu.nama.toLowerCase().includes(keyword)
+    );
+
+    // Memeriksa apakah hasil pencarian ditemukan.
+    if (hasilPencarian.length === 0) {
+        console.log("Menu tidak ditemukan!");
+        return;
+    }
+
+    // Menampilkan seluruh hasil pencarian.
+    console.log("\n=== HASIL PENCARIAN ===");
+
+    hasilPencarian.forEach((menu, index) => {
+        console.log(`${index + 1}. Nama: ${menu.nama}`);
+        console.log(`   ID: ${menu.id}`);
+        console.log(`   Harga: Rp${menu.harga}`);
+        console.log(`   Stok: ${menu.stok}`);
+        console.log(`   Tersedia: ${menu.tersedia ? "Ya" : "Tidak"}`);
+    });
+
+    console.log("Jumlah hasil ditemukan:", hasilPencarian.length);
+}
+
 
 // Fungsi memvalidasi nama pelanggan.
 function validasiNama(nama: string): boolean {
