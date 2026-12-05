@@ -203,56 +203,94 @@ async function ubahMenu() {
     }
     console.log("Data menu berhasil diubah.");
 }
-// Menghapus menu berdasarkan ID.
 // Menghapus menu berdasarkan ID..
 async function hapusMenu() {
-    console.log("\n=== HAPUS MENU ===");
-    // Menampilkan daftar menu.
     tampilkanDaftarMenu();
-    // Meminta ID menu yang akan dihapus.
-    const inputId = await tanya("Masukkan ID menu yang akan dihapus: ");
-    // Validasi ID menu.
-    if (!validasiAngka(inputId) ||
-        !Number.isInteger(Number(inputId)) ||
-        Number(inputId) <= 0) {
-        console.log("ID menu tidak valid!");
-        return;
-    }
-    // Mengubah input menjadi angka.
-    const id = Number(inputId);
-    // Mencari menu berdasarkan ID.
-    const menuDihapus = cariId(id);
-    // Memeriksa apakah ID ditemukan.
-    if (menuDihapus === undefined) {
-        console.log("Menu tidak ditemukan!");
-        return;
-    }
-    // Mencari posisi menu di dalam array.
+    const id = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
     const indeks = menuWarkop.findIndex(menu => menu.id === id);
-    // Memastikan posisi menu ditemukan.
-    if (indeks === -1) {
-        console.log("Menu tidak ditemukan!");
-        return;
-    }
-    // Menghapus menu dari array.
-    menuWarkop.splice(indeks, 1);
-    console.log("Menu", menuDihapus.nama, "berhasil dihapus!");
-}
-// Menampilkan hasil pencarian menu berdasarkan nama atau ID.
-async function cariDataMenu() {
-    const nama = (await tanya("Masukkan nama atau ID menu: ")).trim();
-    if (nama === "") {
-        console.log("Pencarian tidak boleh kosong!");
-        return;
-    }
-    const menuNama = cariMenu(nama);
-    const menuId = cariId(Number(nama));
-    const menu = menuNama ?? menuId;
-    if (menu === undefined) {
+    if (!Number.isInteger(id) || indeks === -1) {
         console.log("Menu tidak ditemukan.");
         return;
     }
-    console.log(`${menu.nama} - Rp${menu.harga} (ID: ${menu.id}, Tersedia: ${menu.tersedia ? "Ya" : "Tidak"})`);
+    menuWarkop.splice(indeks, 1);
+    console.log("Menu berhasil dihapus.");
+}
+// Menampilkan hasil pencarian menu berdasarkan nama, kategori, atau status.
+async function cariDataMenu() {
+    console.log("\n=== PENCARIAN MENU ===");
+    console.log("1. Cari berdasarkan nama");
+    console.log("2. Filter berdasarkan kategori");
+    console.log("3. Filter berdasarkan status");
+    const pilihan = await tanya("Pilih jenis pencarian: ");
+    let hasilPencarian = [];
+    // Filter berdasarkan nama menu.
+    if (pilihan === "1") {
+        const keyword = (await tanya("Masukkan nama menu: "))
+            .toLowerCase()
+            .trim();
+        if (keyword === "") {
+            console.log("Kata kunci tidak boleh kosong!");
+            return;
+        }
+        hasilPencarian = menuWarkop.filter(menu => menu.nama.toLowerCase().includes(keyword));
+        // Filter berdasarkan kategori menu.
+    }
+    else if (pilihan === "2") {
+        console.log("Kategori: Minuman kopi, Minuman teh, Makanan, Lainnya");
+        const kategori = (await tanya("Masukkan kategori: "))
+            .toLowerCase()
+            .trim();
+        if (kategori === "") {
+            console.log("Kategori tidak boleh kosong!");
+            return;
+        }
+        hasilPencarian = menuWarkop.filter(menu => {
+            let jenis;
+            if (menu.nama === "kopi" || menu.nama === "kopi susu") {
+                jenis = "minuman kopi";
+            }
+            else if (menu.nama === "teh") {
+                jenis = "minuman teh";
+            }
+            else if (menu.nama === "mie") {
+                jenis = "makanan";
+            }
+            else {
+                jenis = "lainnya";
+            }
+            return jenis === kategori;
+        });
+        // Filter berdasarkan status ketersediaan.
+    }
+    else if (pilihan === "3") {
+        const status = (await tanya("Masukkan status (tersedia/tidak tersedia): "))
+            .toLowerCase()
+            .trim();
+        if (status !== "tersedia" && status !== "tidak tersedia") {
+            console.log("Status tidak valid!");
+            return;
+        }
+        hasilPencarian = menuWarkop.filter(menu => menu.tersedia === (status === "tersedia"));
+    }
+    else {
+        console.log("Pilihan tidak valid!");
+        return;
+    }
+    // Memeriksa hasil pencarian.
+    if (hasilPencarian.length === 0) {
+        console.log("Menu tidak ditemukan!");
+        return;
+    }
+    // Menampilkan hasil pencarian.
+    console.log("\n=== HASIL PENCARIAN ===");
+    hasilPencarian.forEach((menu, index) => {
+        console.log(`${index + 1}. Nama: ${menu.nama}`);
+        console.log(`   ID: ${menu.id}`);
+        console.log(`   Harga: Rp${menu.harga}`);
+        console.log(`   Stok: ${menu.stok}`);
+        console.log(`   Tersedia: ${menu.tersedia ? "Ya" : "Tidak"}`);
+    });
+    console.log("Jumlah hasil ditemukan:", hasilPencarian.length);
 }
 // Fungsi memvalidasi nama pelanggan.
 function validasiNama(nama) {

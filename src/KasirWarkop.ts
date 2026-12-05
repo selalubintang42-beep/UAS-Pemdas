@@ -250,32 +250,89 @@ async function hapusMenu(): Promise<void> {
 }
 
 
-// Menampilkan hasil pencarian menu berdasarkan kata kunci.
+
+// Menampilkan hasil pencarian menu berdasarkan nama, kategori, atau status.
 async function cariDataMenu(): Promise<void> {
     console.log("\n=== PENCARIAN MENU ===");
+    console.log("1. Cari berdasarkan nama");
+    console.log("2. Filter berdasarkan kategori");
+    console.log("3. Filter berdasarkan status");
 
-    const keyword: string = (await tanya("Masukkan kata kunci menu: "))
-        .toLowerCase()
-        .trim();
+    const pilihan: string = await tanya("Pilih jenis pencarian: ");
 
-    // Validasi kata kunci kosong.
-    if (keyword === "") {
-        console.log("Kata kunci tidak boleh kosong!");
+    let hasilPencarian: MenuWarkop[] = [];
+
+    // Filter berdasarkan nama menu.
+    if (pilihan === "1") {
+        const keyword: string = (await tanya("Masukkan nama menu: "))
+            .toLowerCase()
+            .trim();
+
+        if (keyword === "") {
+            console.log("Kata kunci tidak boleh kosong!");
+            return;
+        }
+
+        hasilPencarian = menuWarkop.filter(menu =>
+            menu.nama.toLowerCase().includes(keyword)
+        );
+
+    // Filter berdasarkan kategori menu.
+    } else if (pilihan === "2") {
+        console.log("Kategori: Minuman kopi, Minuman teh, Makanan, Lainnya");
+
+        const kategori: string = (await tanya("Masukkan kategori: "))
+            .toLowerCase()
+            .trim();
+
+        if (kategori === "") {
+            console.log("Kategori tidak boleh kosong!");
+            return;
+        }
+
+        hasilPencarian = menuWarkop.filter(menu => {
+            let jenis: string;
+
+            if (menu.nama === "kopi" || menu.nama === "kopi susu") {
+                jenis = "minuman kopi";
+            } else if (menu.nama === "teh") {
+                jenis = "minuman teh";
+            } else if (menu.nama === "mie") {
+                jenis = "makanan";
+            } else {
+                jenis = "lainnya";
+            }
+
+            return jenis === kategori;
+        });
+
+    // Filter berdasarkan status ketersediaan.
+    } else if (pilihan === "3") {
+        const status: string = (await tanya("Masukkan status (tersedia/tidak tersedia): "))
+            .toLowerCase()
+            .trim();
+
+        if (status !== "tersedia" && status !== "tidak tersedia") {
+            console.log("Status tidak valid!");
+            return;
+        }
+
+        hasilPencarian = menuWarkop.filter(menu =>
+            menu.tersedia === (status === "tersedia")
+        );
+
+    } else {
+        console.log("Pilihan tidak valid!");
         return;
     }
 
-    // Mencari menu berdasarkan nama yang mengandung kata kunci.
-    const hasilPencarian = menuWarkop.filter((menu) =>
-        menu.nama.toLowerCase().includes(keyword)
-    );
-
-    // Memeriksa apakah hasil pencarian ditemukan.
+    // Memeriksa hasil pencarian.
     if (hasilPencarian.length === 0) {
         console.log("Menu tidak ditemukan!");
         return;
     }
 
-    // Menampilkan seluruh hasil pencarian.
+    // Menampilkan hasil pencarian.
     console.log("\n=== HASIL PENCARIAN ===");
 
     hasilPencarian.forEach((menu, index) => {
@@ -288,6 +345,7 @@ async function cariDataMenu(): Promise<void> {
 
     console.log("Jumlah hasil ditemukan:", hasilPencarian.length);
 }
+
 
 
 // Fungsi memvalidasi nama pelanggan.
