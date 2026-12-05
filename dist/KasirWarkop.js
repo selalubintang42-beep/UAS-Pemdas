@@ -209,8 +209,9 @@ async function ubahMenu() {
 // Menghapus menu berdasarkan ID..
 async function hapusMenu() {
     tampilkanDaftarMenu();
-    const id = Number(await tanya("Masukkan ID menu yang akan dihapus: "));
-    const indeks = menuWarkop.findIndex(menu => menu.id === id);
+
+    const inputId = await tanya("Masukkan ID menu yang akan dihapus: ");
+
     if (!validasiAngka(inputId) ||
         !Number.isInteger(Number(inputId)) ||
         Number(inputId) <= 0) {
@@ -227,7 +228,7 @@ async function hapusMenu() {
         return;
     }
     // Mencari posisi menu di dalam array.
-    const indeks = menuWarkop.findIndex(menu => menu.id === id);
+    const indeks= menuWarkop.findIndex(menu => menu.id === id);
     // Memastikan posisi menu ditemukan.
     if (indeks === -1) {
         console.log("Menu tidak ditemukan!");
