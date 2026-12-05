@@ -203,7 +203,6 @@ async function ubahMenu() {
     }
     console.log("Data menu berhasil diubah.");
 }
-// Menghapus menu berdasarkan ID.
 // Menghapus menu berdasarkan ID..
 async function hapusMenu() {
     console.log("\n=== HAPUS MENU ===");
