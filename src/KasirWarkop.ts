@@ -1,7 +1,6 @@
 
 // Import node
-import * as readline from "node:readline";
-
+import * as readline from "readline";
 // Membuat input terminal.
 const rl = readline.createInterface({
     input: process.stdin,
@@ -50,7 +49,7 @@ if (menuWarkop.length === 0) {
 }
 
     let jumlahMenu: number = 0;
-    
+
     // Menampilkan data dan menghitung jumlah menu.
     menuWarkop.forEach((menu, index) => {
         const nomorUrut: number = index + 1;
